@@ -1,0 +1,34 @@
+config:
+  connection:
+    platform: NGTS
+    url: '{{ Env "NGTS_URL" }}' # NGTS URL as environment variable
+    credentials:
+      clientId: '{{ Env "NGTS_CLIENT_ID" }}' # NGTS client ID as environment variable
+      clientSecret: '{{ Env "NGTS_CLIENT_SECRET" }}' # NGTS client secret as environment variable
+      scope: '{{ Env "NGTS_SCOPE" }}' # NGTS scope as environment variable
+      tokenURL: '{{ Env "NGTS_TOKEN_URL" }}' # NGTS token URL as environment variable
+certificateTasks:
+  - name: haproxy
+    renewBefore: 30d
+    setEnvVars: ["thumbprint"]
+    request:
+      csr: local # ML-DSA keys are generated locally by vcert (requires vcert 5.14.0 or later)
+      keyType: MLDSA # post-quantum ML-DSA (FIPS 204)
+      keySize: 65 # ML-DSA strength: 44, 65 or 87
+      subject:
+        commonName: '{{Env "DOMAINS"}}'
+        country: GB
+        locality: London
+        state: London
+        organization: Venafi
+        orgUnits:
+          - vcert
+      sanDNS:
+        - '{{Env "DOMAINS"}}'
+      zone: 'LE - 90 Days'
+    installations:
+      - format: PEM
+        file: "/etc/ssl/private/haproxy_443.pem"
+        chainFile: "/etc/ssl/private/haproxy_443.chain"
+        keyFile: "/etc/ssl/private/haproxy_443.key"
+        afterInstallAction: "cat /etc/ssl/private/haproxy_443.chain >> /etc/ssl/private/haproxy_443.pem && cat /etc/ssl/private/haproxy_443.key >> /etc/ssl/private/haproxy_443.pem && systemctl restart haproxy"

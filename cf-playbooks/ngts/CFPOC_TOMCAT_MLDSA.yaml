@@ -1,0 +1,35 @@
+config:
+  connection:
+    platform: NGTS
+    url: '{{ Env "NGTS_URL" }}' # NGTS URL as environment variable
+    credentials:
+      clientId: '{{ Env "NGTS_CLIENT_ID" }}' # NGTS client ID as environment variable
+      clientSecret: '{{ Env "NGTS_CLIENT_SECRET" }}' # NGTS client secret as environment variable
+      scope: '{{ Env "NGTS_SCOPE" }}' # NGTS scope as environment variable
+      tokenURL: '{{ Env "NGTS_TOKEN_URL" }}' # NGTS token URL as environment variable
+certificateTasks:
+  - name: tomcat
+    renewBefore: 30d
+    setEnvVars: ["thumbprint"]
+    request:
+      csr: local # ML-DSA keys are generated locally by vcert (requires vcert 5.14.0 or later)
+      keyType: MLDSA # post-quantum ML-DSA (FIPS 204)
+      keySize: 65 # ML-DSA strength: 44, 65 or 87
+      subject:
+        commonName: '{{Env "DOMAINS"}}'
+        country: GB
+        locality: London
+        state: London
+        organization: Venafi
+        orgUnits:
+          - vcert
+      sanDNS:
+        - '{{Env "DOMAINS"}}'
+      zone: 'LE - 90 Days'
+    installations:
+      - format: JKS
+        file: '/etc/ssl/private/tomcat_443.jks'
+        jksAlias: tomcat443
+        jksPassword: '{{ Env "KEYSTOREPASS" }}'
+        afterInstallAction: "systemctl restart tomcat"
+        backupFiles: true
