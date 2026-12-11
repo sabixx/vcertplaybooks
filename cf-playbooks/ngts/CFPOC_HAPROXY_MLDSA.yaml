@@ -25,7 +25,7 @@ certificateTasks:
           - vcert
       sanDNS:
         - '{{Env "DOMAINS"}}'
-      zone: 'LE - 90 Days'
+      zone: 'PQC - Internal' # issuing template must allow ML-DSA
     installations:
       - format: PEM
         file: "/etc/ssl/private/haproxy_443.pem"
